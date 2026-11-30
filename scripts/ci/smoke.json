@@ -50,7 +50,7 @@
     {"wait":1500},
     {"eval":"Math.abs(parseFloat(getComputedStyle(document.documentElement).fontSize) - innerHeight / 54 * 1.5) < 0.6","window":"leaderboard","equals":true},
     {"eval":"devicePixelRatio === window.__dpr","window":"admin","equals":true},
-    {"eval":"(() => { const i = document.getElementById('qinner'), l = i.lastElementChild; return l.offsetTop - i.offsetTop + l.offsetHeight <= i.clientHeight; })()","window":"leaderboard","equals":true},
+    {"eval":"(() => { const i = document.getElementById('qinner'), l = i.lastElementChild, r = document.documentElement, bottom = l.offsetTop - i.offsetTop + l.offsetHeight; return bottom <= i.clientHeight ? 'ok' : JSON.stringify({ bottom, room: i.clientHeight, w: innerWidth, h: innerHeight, rem: getComputedStyle(r).fontSize, zoom: r.style.getPropertyValue('--zoom'), qs: i.style.getPropertyValue('--qs'), width: i.offsetWidth, parts: [...i.children].map((k) => [k.className, k.offsetTop - i.offsetTop, k.offsetHeight]) }); })()","window":"leaderboard","equals":"ok"},
     {"shot":"leaderboard-zoomed","window":"leaderboard"},
     {"eval":"window.quiz.setZoom('leaderboard', 1).then(() => true)","window":"admin","equals":true},
     {"wait":800},
