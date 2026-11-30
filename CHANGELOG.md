@@ -17,6 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 - Pressing `R` (Answer reveal mode) or changing a presentation-flow switch while on a leaderboard step jumped back to the very first step instead of keeping your place (introduced in 1.3.0).
+- With the system "reduce motion" setting on, the Leaderboard could measure stale sizes when shrinking text to fit the screen.
 
 ## [1.3.1] - 2026-10-05
 

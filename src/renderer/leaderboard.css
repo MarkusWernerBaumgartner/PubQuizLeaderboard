@@ -110,7 +110,9 @@ iframe.media-item { width: 100%; aspect-ratio: 16 / 9; height: auto; }
 .banner { position: fixed; left: 50%; top: 1.5%; transform: translate(-50%, -3rem) scale(.6); z-index: 300; font: 700 3.4rem var(--display); background: var(--accent-1); color: var(--bg); padding: .4em 1.2em; border-radius: 999px; box-shadow: 0 .5rem 0 rgba(0,0,0,.35); opacity: 0; pointer-events: none; white-space: nowrap; }
 .banner.on { animation: banner 3.4s cubic-bezier(.2,1.4,.4,1) forwards; }
 @keyframes banner { 0% { opacity: 0; transform: translate(-50%, -3rem) scale(.6); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1.05); } 20% { transform: translate(-50%, 0) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 1rem) scale(.95); } }
-@media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; transition-duration: .01s !important; } }
+/* Transitions must be 0s, not just short: a short one on "*" delays every size change, so the fitting code in
+   leaderboard.js would measure the old size. */
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; transition-duration: 0s !important; } }
 
 /* Written-answer reveal, penalties & bonuses */
 .qanswer { margin-top: .6rem; font: 700 calc(2.2rem * var(--qs, 1)) var(--display); color: var(--bg); background: var(--accent-3); border: .15rem solid #fff; border-radius: 1.2rem; padding: calc(.8rem * var(--qs, 1)) calc(1.2rem * var(--qs, 1)); opacity: 0; transform: translateY(2rem) scale(.95); transition: opacity .5s, transform .6s cubic-bezier(.2,1.3,.4,1); }
