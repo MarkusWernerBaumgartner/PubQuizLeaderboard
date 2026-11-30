@@ -8,7 +8,7 @@ This guide walks through running a quiz night from first launch to final scores.
 - **Admin** – where you configure and score the quiz. Everything you change appears on the Leaderboard immediately.
 - **Leaderboard** – the audience-facing display. It needs no interaction; you drive it from Admin.
 
-Both windows belong to the same running app, so there is no server or network setup. **F11** toggles fullscreen in any window and **Esc** leaves fullscreen. **Ctrl +** / **Ctrl −** / **Ctrl 0** (⌘ on Mac) zoom the focused window in, out and back to 100%; Settings → *Screen size* does the same for each window (handy for making the Leaderboard bigger on a large screen). Zoom is saved per window on this computer.
+Both windows belong to the same running app, so there is no server or network setup. **F11** toggles fullscreen in any window and **Esc** leaves fullscreen. **Ctrl +** / **Ctrl −** / **Ctrl 0** (⌘ on Mac) zoom the focused window in, out and back to 100%; **✨ Effects → Screen size** does the same for each window (handy for making the Leaderboard bigger on a large screen). Zoom is saved per window on this computer.
 
 ## Before the night: set up
 
@@ -28,7 +28,9 @@ For each round you can add questions of two kinds (use **+ Multiple choice** / *
 - **Multiple choice** – the question text and exactly four options (A–D). Tick the radio button next to the correct option if you want to use **Reveal answer**.
 - **Written answer** – just the question text, plus an optional model answer that appears when you press **Reveal answer**. Teams write their answers on paper; there is no options step for these.
 
-Questions are shown on the big screen as a slideshow (see below). To skip straight to one, press the **▶ Q1** button at the start of its card: the Leaderboard jumps to that question (hiding the Home page or rules if they were showing). It keeps working when Edit mode is off. Optionally add **Answer media** to either kind of question: an `https://` link to an image or GIF (`.png .jpg .gif .webp …`), a `file:///…` link to an image file on this computer, or a YouTube link. When you press **Reveal answer** the media slides in from the left over the leaderboard (YouTube videos autoplay), with the answer panel still visible on the right; it closes again when you un-reveal or move on. Needs an internet connection.
+Questions are shown on the big screen as a slideshow (see below). To skip straight to one, press the **▶ Q1** button at the start of its card: the Leaderboard jumps to that question (hiding the Home page or rules if they were showing). It keeps working when Edit mode is off. Optionally add **Answer media** to either kind of question: an `https://` link to an image or GIF (`.png .jpg .gif .webp …`), a `file:///…` link to an image file on this computer, or a YouTube link. When you press **Reveal answer** the media slides in from the left over the leaderboard (YouTube videos autoplay), with the answer panel still visible on the right; it closes again when you un-reveal or move on. Web links and videos need an internet connection.
+
+**Sharing a quiz with its pictures:** put `quiz.json` and its pictures in one folder and write each picture's **Answer media** as a path relative to `quiz.json`, e.g. `media/photo.jpg`. Zip the folder; whoever receives it unzips it and uses **Load quiz…**, which finds the pictures wherever the folder now is. A branding preset folder can travel alongside (**⚙ Branding → Import preset…**).
 
 **Presentation options** (top of the Questions tab):
 

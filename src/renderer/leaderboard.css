@@ -1,4 +1,6 @@
-html { font-size: calc(100vh / 54); } /* 20px at 1080p; everything scales with screen height */
+/* 20px at 1080p; everything scales with screen height, times the Leaderboard zoom (--zoom, set by leaderboard.js).
+   The browser zoom factor alone cannot do this: it cancels out against vh. */
+html { font-size: calc(100vh / 54 * var(--zoom, 1)); }
 body { cursor: none; }
 .stage { position: relative; z-index: 1; height: 100vh; display: flex; }
 .board { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 1.6rem 2.4rem 1.4rem; gap: 1rem; transition: padding .6s; }
@@ -73,14 +75,15 @@ img.media-item { object-fit: contain; max-height: calc(100vh - 4rem); }
 iframe.media-item { width: 100%; aspect-ratio: 16 / 9; height: auto; }
 
 /* Question panel */
-.qinner { width: 33.333vw; height: 100vh; padding: 2.4rem 2rem; display: flex; flex-direction: column; gap: 1.4rem; }
-.qround { align-self: flex-start; font: 600 1.1rem var(--display); background: var(--accent-2); color: #2b0a0a; padding: .3em 1em; border-radius: 999px; }
-.qtext { font: 700 2.3rem var(--display); line-height: 1.15; text-shadow: 0 .15rem 0 rgba(0,0,0,.3); animation: q-in .7s .2s cubic-bezier(.2,1.2,.4,1) both; }
-.qopts { display: flex; flex-direction: column; gap: .9rem; margin-top: .4rem; }
-.opt { display: flex; align-items: center; gap: 1rem; background: rgba(255,255,255,.1); border: .15rem solid rgba(255,255,255,.25); border-radius: 1.2rem; padding: .8rem 1.1rem; font: 600 1.55rem var(--display);
+/* --qs (0.4–1) is set by leaderboard.js so a long question, or a big zoom, still fits the screen. */
+.qinner { width: 33.333vw; height: 100vh; padding: calc(2.4rem * var(--qs, 1)) calc(2rem * var(--qs, 1)); display: flex; flex-direction: column; gap: calc(1.4rem * var(--qs, 1)); }
+.qround { align-self: flex-start; font: 600 calc(1.1rem * var(--qs, 1)) var(--display); background: var(--accent-2); color: #2b0a0a; padding: .3em 1em; border-radius: 999px; }
+.qtext { font: 700 calc(2.3rem * var(--qs, 1)) var(--display); line-height: 1.15; text-shadow: 0 .15rem 0 rgba(0,0,0,.3); animation: q-in .7s .2s cubic-bezier(.2,1.2,.4,1) both; }
+.qopts { display: flex; flex-direction: column; gap: calc(.9rem * var(--qs, 1)); margin-top: .4rem; }
+.opt { display: flex; align-items: center; gap: calc(1rem * var(--qs, 1)); background: rgba(255,255,255,.1); border: .15rem solid rgba(255,255,255,.25); border-radius: 1.2rem; padding: calc(.8rem * var(--qs, 1)) calc(1.1rem * var(--qs, 1)); font: 600 calc(1.55rem * var(--qs, 1)) var(--display);
   opacity: 0; transform: translateX(3rem); transition: opacity .5s, transform .6s cubic-bezier(.2,1.3,.4,1), background .4s, border-color .4s; transition-delay: calc(var(--i) * .13s); }
 .qpanel.show-opts .opt { opacity: 1; transform: none; }
-.opt .letter { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; background: var(--accent-1); color: var(--bg); font: 700 1.5rem var(--display); }
+.opt .letter { flex: none; width: calc(2.6rem * var(--qs, 1)); height: calc(2.6rem * var(--qs, 1)); border-radius: 50%; display: grid; place-items: center; background: var(--accent-1); color: var(--bg); font: 700 calc(1.5rem * var(--qs, 1)) var(--display); }
 .qpanel.reveal .opt { transition-delay: 0s; }
 .qpanel.reveal .opt.correct { background: var(--accent-3); color: var(--bg); border-color: #fff; transform: scale(1.04); animation: correct-pop .9s ease; }
 .qpanel.reveal .opt.correct .letter { background: var(--bg); color: var(--accent-3); }
@@ -110,17 +113,17 @@ iframe.media-item { width: 100%; aspect-ratio: 16 / 9; height: auto; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; transition-duration: .01s !important; } }
 
 /* Written-answer reveal, penalties & bonuses */
-.qanswer { margin-top: .6rem; font: 700 2.2rem var(--display); color: var(--bg); background: var(--accent-3); border: .15rem solid #fff; border-radius: 1.2rem; padding: .8rem 1.2rem; opacity: 0; transform: translateY(2rem) scale(.95); transition: opacity .5s, transform .6s cubic-bezier(.2,1.3,.4,1); }
+.qanswer { margin-top: .6rem; font: 700 calc(2.2rem * var(--qs, 1)) var(--display); color: var(--bg); background: var(--accent-3); border: .15rem solid #fff; border-radius: 1.2rem; padding: calc(.8rem * var(--qs, 1)) calc(1.2rem * var(--qs, 1)); opacity: 0; transform: translateY(2rem) scale(.95); transition: opacity .5s, transform .6s cubic-bezier(.2,1.3,.4,1); }
 .qpanel.reveal .qanswer { opacity: 1; transform: none; animation: correct-pop .9s ease; }
 /* Home page: full-screen logo + title for the start of the night. Sits above the rules and the board. */
 .home { position: fixed; inset: 0; z-index: 210; display: grid; place-items: center; background: radial-gradient(circle at 50% 38%, var(--bg-mid), var(--bg) 62%, var(--bg-deep)); opacity: 0; visibility: hidden; transform: scale(1.06); transition: opacity .9s, transform .9s, visibility 0s .9s; }
 .home.on { opacity: 1; visibility: visible; transform: none; transition: opacity .9s, transform .9s, visibility 0s; }
 .home .ambient i { opacity: .2; }
-.home-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2.4rem; max-width: 90vw; text-align: center; }
-.home-crest { height: 22rem; max-width: 70vw; object-fit: contain; filter: drop-shadow(0 .8rem 1.6rem rgba(0,0,0,.5)); }
-.home-wordmark { height: 8rem; max-width: 80vw; object-fit: contain; }
-.home-wordmark-text { font: 700 5rem var(--display); color: var(--text); max-width: 20ch; line-height: 1.05; }
-#home-title { font-size: 6.5rem; line-height: 1.05; color: var(--accent-1); text-shadow: 0 .4rem 0 rgba(0,0,0,.35); }
+.home-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: calc(2.4rem * var(--fit, 1)); max-width: 90vw; text-align: center; }
+.home-crest { height: calc(22rem * var(--fit, 1)); max-width: 70vw; object-fit: contain; filter: drop-shadow(0 .8rem 1.6rem rgba(0,0,0,.5)); }
+.home-wordmark { height: calc(8rem * var(--fit, 1)); max-width: 80vw; object-fit: contain; }
+.home-wordmark-text { font: 700 calc(5rem * var(--fit, 1)) var(--display); color: var(--text); max-width: 20ch; line-height: 1.05; }
+#home-title { font-size: calc(6.5rem * var(--fit, 1)); line-height: 1.05; color: var(--accent-1); text-shadow: 0 .4rem 0 rgba(0,0,0,.35); }
 .home.on .home-crest { animation: home-pop .9s .15s cubic-bezier(.2,1.4,.4,1) both, wobble 6s 1.1s ease-in-out infinite; }
 .home.on .home-wordmark, .home.on .home-wordmark-text { animation: home-pop .9s .35s cubic-bezier(.2,1.4,.4,1) both; }
 .home.on #home-title { animation: home-pop .9s .55s cubic-bezier(.2,1.4,.4,1) both; }
@@ -134,10 +137,10 @@ html.fx-off-screens-launcher-intro .home #home-title { animation: none !importan
 .secpage { position: fixed; inset: 0; z-index: 190; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, var(--bg-mid), var(--bg) 62%, var(--bg-deep)); opacity: 0; visibility: hidden; transform: scale(1.06); transition: opacity .7s, transform .7s, visibility 0s .7s; }
 .secpage.on { opacity: 1; visibility: visible; transform: none; transition: opacity .7s, transform .7s, visibility 0s; }
 .secpage .ambient i { opacity: .2; }
-.secpage-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 1.6rem; max-width: 88vw; text-align: center; }
-.secpage-kicker { font: 600 2.6rem var(--display); color: var(--accent-3); letter-spacing: .12em; text-transform: uppercase; }
-#secpage-name { font-size: 7.5rem; line-height: 1.05; color: var(--accent-1); text-shadow: 0 .4rem 0 rgba(0,0,0,.35); }
-.secpage-sub { font: 600 2.4rem var(--display); color: var(--muted); }
+.secpage-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: calc(1.6rem * var(--fit, 1)); max-width: 88vw; text-align: center; }
+.secpage-kicker { font: 600 calc(2.6rem * var(--fit, 1)) var(--display); color: var(--accent-3); letter-spacing: .12em; text-transform: uppercase; }
+#secpage-name { font-size: calc(7.5rem * var(--fit, 1)); line-height: 1.05; color: var(--accent-1); text-shadow: 0 .4rem 0 rgba(0,0,0,.35); }
+.secpage-sub { font: 600 calc(2.4rem * var(--fit, 1)) var(--display); color: var(--muted); }
 .secpage.on .secpage-kicker { animation: home-pop .8s .1s cubic-bezier(.2,1.4,.4,1) both; }
 .secpage.on #secpage-name { animation: home-pop .9s .3s cubic-bezier(.2,1.4,.4,1) both; }
 .secpage.on .secpage-sub { animation: home-pop .9s .55s cubic-bezier(.2,1.4,.4,1) both; }

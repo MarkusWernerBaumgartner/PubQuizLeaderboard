@@ -196,6 +196,8 @@
         }
         panel.classList.remove('show-opts', 'reveal');
         void panel.offsetWidth;
+        fitQuestion();
+        setTimeout(fitQuestion, 400);   // fonts may settle after the first layout
       }
       const showOpts = cur.step.type === 'options';
       requestAnimationFrame(() => panel.classList.toggle('show-opts', showOpts));
@@ -220,7 +222,32 @@
     inner.style.setProperty('--rs', s);
     while (s > 0.3 && inner.getBoundingClientRect().height > box.clientHeight * 0.94) { s = Math.round((s - 0.04) * 100) / 100; inner.style.setProperty('--rs', s); }
   }
-  window.addEventListener('resize', () => { if (state) fitRules(); });
+  // Shrink the question panel's text (CSS --qs) until the question, options and answer are all on screen.
+  function fitQuestion() {
+    const inner = $('qinner'), last = inner.lastElementChild;
+    if (!last) return;
+    let s = 1;
+    inner.style.setProperty('--qs', s);
+    const overflows = () => last.offsetTop - inner.offsetTop + last.offsetHeight > inner.clientHeight - parseFloat(getComputedStyle(inner).paddingBottom);
+    while (s > 0.4 && overflows()) { s = Math.round((s - 0.04) * 100) / 100; inner.style.setProperty('--qs', s); }
+  }
+  // The same for the Home and section pages (CSS --fit).
+  function fitPage(boxId) {
+    const box = $(boxId), inner = box.querySelector(`.${boxId}-inner`);
+    let s = 1;
+    inner.style.setProperty('--fit', s);
+    while (s > 0.4 && inner.offsetHeight > box.clientHeight * 0.94) { s = Math.round((s - 0.04) * 100) / 100; inner.style.setProperty('--fit', s); }
+  }
+  const fitPages = () => { fitPage('home'); fitPage('secpage'); };
+  window.addEventListener('resize', () => { if (state) { fitRules(); fitQuestion(); fitPages(); } });
+
+  // Leaderboard zoom (Ctrl +/- or Effects → Screen size): scales the root font size, then everything is laid out again.
+  function applyZoom(s) {
+    document.documentElement.style.setProperty('--zoom', (s && s.zoom && s.zoom.leaderboard) || 1);
+    window.dispatchEvent(new Event('resize'));
+  }
+  Q.getSettings().then(applyZoom);
+  Q.onSettingsChange(applyZoom);
 
   function renderRules() {
     const rules = $('rules'), vis = state.rules.visible;
@@ -249,12 +276,14 @@
       $('secpage-name').textContent = round.name;
       const n = round.questions.length;
       $('secpage-sub').textContent = `${n} question${n === 1 ? '' : 's'}`;
+      fitPage('secpage');
     }
     box.classList.toggle('on', !!round);
   }
 
   function renderHome() {
     $('home-title').textContent = state.title;
+    fitPage('home');
     $('home').classList.toggle('on', !!(state.home && state.home.visible));
   }
 

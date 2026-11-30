@@ -5,8 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-11-30
+
 ### Added
-- **Zoom**: Ctrl `+` / `−` / `0` (⌘ on Mac) zooms the focused window like a web page, and Settings → Screen size has − / + / Reset for the Leaderboard, Admin and Launcher. Saved per window on this computer, so a big screen can be bigger than the Admin laptop.
+- **Shareable quiz folders**: a loaded quiz can name its pictures relative to the quiz file (e.g. `media/photo.jpg`), so a zipped quiz works on any computer.
+- **Zoom**: Ctrl `+` / `−` / `0` (⌘ on Mac) zooms the focused window like a web page, and ✨ Effects → Screen size has − / + / Reset for the Leaderboard, Admin and Launcher. Saved per window on this computer, so a big screen can be bigger than the Admin laptop. On the Leaderboard it enlarges the text, and long questions and the Home and section pages shrink as far as needed to stay on screen.
 - **Coming up strip in Present mode**: the next steps by round and question number or section header (never any question or answer text), colour coded: purple leaderboard, teal section page, blue question, gold "answer on Reveal", coral "answer shows" (Answer reveal mode). Pills say how many steps until the next leaderboard and the next answer and whether it shows by itself. Click a chip to jump there.
 
 ### Changed
@@ -101,7 +104,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Configurable branding: name, default title, colours, crest, wordmark and window icon, with preset import/export.
 - Sample quiz in `examples/sample-quiz.json`.
 
-[Unreleased]: https://github.com/MarkusWernerBaumgartner/PubQuizLeaderboard/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/MarkusWernerBaumgartner/PubQuizLeaderboard/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/MarkusWernerBaumgartner/PubQuizLeaderboard/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/MarkusWernerBaumgartner/PubQuizLeaderboard/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/MarkusWernerBaumgartner/PubQuizLeaderboard/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/MarkusWernerBaumgartner/PubQuizLeaderboard/compare/v1.1.0...v1.2.0

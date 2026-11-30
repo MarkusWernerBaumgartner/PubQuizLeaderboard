@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const { Store } = require('../src/main/store');
 const L = require('../src/shared/logic');
 
@@ -196,4 +197,20 @@ test('save status events fire so windows can show "saved"', () => {
   withTeam(s);
   assert.equal(seen.length, 1);
   assert.ok(seen[0].local.savedAt);
+});
+
+test('a shared quiz folder can name its pictures relative to the quiz file', () => {
+  const folder = tmp();
+  const quiz = L.defaultState();
+  const q = (media) => ({ type: 'text', text: 'Q', answer: 'A', media });
+  const youtube = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+  quiz.rounds[0].questions = [q('media/a b#1.png'), q(youtube), q(''), q('../outside.png'), q('file:///elsewhere/b.png'), q('C:\\pics\\c.png')];
+  const file = path.join(folder, 'quiz.json');
+  fs.writeFileSync(file, JSON.stringify(quiz));
+  const s = new Store(tmp());
+  assert.equal(s.loadFrom(file).ok, true);
+  const media = s.getState().rounds[0].questions.map((x) => x.media);
+  assert.equal(media[0], pathToFileURL(path.join(folder, 'media', 'a b#1.png')).href);
+  assert.equal(L.parseMedia(media[0]).kind, 'image');
+  assert.deepEqual(media.slice(1), [youtube, '', '../outside.png', 'file:///elsewhere/b.png', 'C:\\pics\\c.png'], 'everything else is left alone');
 });

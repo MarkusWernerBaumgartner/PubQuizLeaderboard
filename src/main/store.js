@@ -8,6 +8,7 @@
 //     and the error is surfaced via saveStatus() / the 'save' event until the file is writable again.
 const fs = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const { EventEmitter } = require('events');
 const L = require('../shared/logic');
 const { writeAtomic, attempt } = require('./fsutil');
@@ -109,7 +110,7 @@ class Store extends EventEmitter {
   loadFrom(file, opts = {}) {
     let parsed;
     try {
-      parsed = L.normalizeState(JSON.parse(fs.readFileSync(file, 'utf8')));
+      parsed = L.normalizeState(resolveMedia(JSON.parse(fs.readFileSync(file, 'utf8')), path.dirname(path.resolve(file))));
     } catch (e) {
       return { ok: false, error: e instanceof SyntaxError ? 'That file is not valid JSON' : e.message };
     }
@@ -137,6 +138,22 @@ function validLinkPath(p, workingCopy) {
   if (path.extname(p).toLowerCase() !== '.json') return 'Save files must end in .json';
   if (path.resolve(p) === path.resolve(workingCopy)) return 'That is the app\'s own working copy – pick another file';
   return null;
+}
+
+// A shared quiz folder can name its pictures relative to the quiz file ("media/a.png"). Turn those into the
+// file: URLs the leaderboard loads. Web links, full paths and anything outside the folder are left as written.
+function resolveMedia(raw, dir) {
+  const list = (v) => (Array.isArray(v) ? v : []);
+  for (const round of list(raw && raw.rounds)) {
+    for (const q of list(round && round.questions)) {
+      const media = q && typeof q.media === 'string' ? q.media.trim() : '';
+      if (!media || /^[a-z][a-z0-9+.-]*:/i.test(media)) continue;   // empty, a URL, or a Windows drive letter
+      const target = path.resolve(dir, media);
+      const inside = path.relative(dir, target);
+      if (inside && inside !== '..' && !inside.startsWith('..' + path.sep) && !path.isAbsolute(inside)) q.media = pathToFileURL(target).href;
+    }
+  }
+  return raw;
 }
 
 function stamp() { return new Date().toISOString().replace(/[:.]/g, '-'); }
